@@ -67,6 +67,9 @@ function validateStep(step) {
     valid = validateField('whatsapp', 'whatsappError') && valid;
     valid = validateSelect('age', 'ageError') && valid;
     valid = validateSelect('nationality', 'nationalityError') && valid;
+    valid = validateSelect('countryBased', 'countryBasedError') && valid;
+    valid = validateSelect('budgetPerMonth', 'budgetPerMonthError') && valid;
+    valid = validateSelect('whenToStart', 'whenToStartError') && valid;
   }
 
   if (step === 2) {
@@ -192,6 +195,9 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
     whatsapp:           document.getElementById('countryCode').value + document.getElementById('whatsapp').value.trim(),
     age:                document.getElementById('age').value,
     nationality:        document.getElementById('nationality').value,
+    countryBased:       document.getElementById('countryBased').value,
+    budgetPerMonth:     document.getElementById('budgetPerMonth').value,
+    whenToStart:        document.getElementById('whenToStart').value,
     instagram:          document.getElementById('instagram').value.trim() || 'Not provided',
     primaryGoal:        document.querySelector('input[name="primaryGoal"]:checked')?.value || '',
     trainingExperience: document.getElementById('trainingExperience').value,
