@@ -63,8 +63,7 @@ function validateStep(step) {
     valid = validateField('firstName', 'firstNameError') && valid;
     valid = validateField('lastName', 'lastNameError') && valid;
     valid = validateEmail('email', 'emailError') && valid;
-    valid = validateSelect('countryCode', 'countryCodeError') && valid;
-    valid = validateField('whatsapp', 'whatsappError') && valid;
+    valid = validateContactNumber() && valid;
     valid = validateSelect('age', 'ageError') && valid;
     valid = validateSelect('nationality', 'nationalityError') && valid;
     valid = validateSelect('countryBased', 'countryBasedError') && valid;
@@ -150,6 +149,38 @@ function validateConsent(fieldId, errorId) {
   return true;
 }
 
+function validateContactNumber() {
+  const whatsapp = document.getElementById('whatsapp').value.trim();
+  const telegram = document.getElementById('telegram').value.trim();
+  const countryCode = document.getElementById('countryCode').value;
+  const telegramCountryCode = document.getElementById('telegramCountryCode').value;
+  const contactError = document.getElementById('contactError');
+
+  // Check if at least one contact method is provided
+  const hasWhatsApp = whatsapp.length > 0 && countryCode.length > 0;
+  const hasTelegram = telegram.length > 0 && telegramCountryCode.length > 0;
+
+  if (!hasWhatsApp && !hasTelegram) {
+    contactError.classList.add('show');
+    return false;
+  }
+
+  // Clear individual errors if valid
+  if (hasWhatsApp) {
+    document.getElementById('whatsapp').classList.remove('error');
+    document.getElementById('countryCode').classList.remove('error');
+    document.getElementById('whatsappError').classList.remove('show');
+    document.getElementById('countryCodeError').classList.remove('show');
+  }
+  if (hasTelegram) {
+    document.getElementById('telegram').classList.remove('error');
+    document.getElementById('telegramCountryCode').classList.remove('error');
+  }
+
+  contactError.classList.remove('show');
+  return true;
+}
+
 // Clear error on input
 document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('input, select, textarea').forEach(el => {
@@ -157,11 +188,21 @@ document.addEventListener('DOMContentLoaded', () => {
       el.classList.remove('error');
       const errorEl = document.getElementById(el.id + 'Error');
       if (errorEl) errorEl.classList.remove('show');
+      // Clear contact error when typing in WhatsApp or Telegram
+      if (el.id === 'whatsapp' || el.id === 'telegram') {
+        const contactError = document.getElementById('contactError');
+        if (contactError) contactError.classList.remove('show');
+      }
     });
     el.addEventListener('change', () => {
       el.classList.remove('error');
       const errorEl = document.getElementById(el.id + 'Error');
       if (errorEl) errorEl.classList.remove('show');
+      // Clear contact error when changing country code
+      if (el.id === 'countryCode' || el.id === 'telegramCountryCode') {
+        const contactError = document.getElementById('contactError');
+        if (contactError) contactError.classList.remove('show');
+      }
     });
   });
 
@@ -193,6 +234,8 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
     email:              document.getElementById('email').value.trim(),
     countryCode:        document.getElementById('countryCode').value,
     whatsapp:           document.getElementById('countryCode').value + document.getElementById('whatsapp').value.trim(),
+    telegramCountryCode: document.getElementById('telegramCountryCode').value,
+    telegram:           document.getElementById('telegramCountryCode').value + document.getElementById('telegram').value.trim(),
     age:                document.getElementById('age').value,
     nationality:        document.getElementById('nationality').value,
     countryBased:       document.getElementById('countryBased').value,
