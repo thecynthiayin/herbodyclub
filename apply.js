@@ -80,6 +80,7 @@ function validateStep(step) {
   if (step === 3) {
     valid = validateRadioGroup('trainingLocation', 'trainingLocationError') && valid;
     valid = validateSelect('daysPerWeek', 'daysPerWeekError') && valid;
+    valid = validateField('typicalWorkDay', 'typicalWorkDayError') && valid;
     valid = validateField('injuries', 'injuriesError') && valid;
     valid = validateConsent('consent', 'consentError') && valid;
   }
@@ -247,6 +248,7 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
     currentChallenge:   document.getElementById('currentChallenge').value.trim(),
     trainingLocation:   document.querySelector('input[name="trainingLocation"]:checked')?.value || '',
     daysPerWeek:        document.getElementById('daysPerWeek').value,
+    typicalWorkDay:     document.getElementById('typicalWorkDay').value.trim(),
     injuries:           document.getElementById('injuries').value.trim(),
     heardAbout:         document.getElementById('heardAbout').value || 'Not specified',
     anythingElse:       document.getElementById('anythingElse').value.trim() || 'None',

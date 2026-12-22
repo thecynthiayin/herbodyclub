@@ -824,6 +824,13 @@
           </div>
 
           <div class="form-group">
+            <label for="typicalWorkDay">Describe a typical working day <span class="req">*</span></label>
+            <textarea id="typicalWorkDay" name="typicalWorkDay" rows="3" placeholder="e.g. I work full-time as a marketing manager, 9am–6pm at a desk, with a 30-minute commute each way." required></textarea>
+            <p class="field-hint">Include your role, your hours, and how active your day is. This helps me plan training that fits your schedule.</p>
+            <span class="field-error" id="typicalWorkDayError">Please describe your typical working day.</span>
+          </div>
+
+          <div class="form-group">
             <label for="injuries">Do you have any injuries or health conditions I should know about? <span class="req">*</span></label>
             <textarea id="injuries" name="injuries" rows="3" placeholder="e.g. Lower back pain, bad knees, recently postpartum — or type 'None' if not applicable." required></textarea>
             <span class="field-error" id="injuriesError">Please answer this question (type 'None' if not applicable).</span>
