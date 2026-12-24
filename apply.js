@@ -67,7 +67,7 @@ function validateStep(step) {
     valid = validateSelect('age', 'ageError') && valid;
     valid = validateSelect('nationality', 'nationalityError') && valid;
     valid = validateSelect('countryBased', 'countryBasedError') && valid;
-    valid = validateSelect('budgetPerMonth', 'budgetPerMonthError') && valid;
+    valid = validateRadioGroup('investmentReadiness', 'investmentReadinessError') && valid;
     valid = validateSelect('whenToStart', 'whenToStartError') && valid;
   }
 
@@ -215,11 +215,55 @@ document.addEventListener('DOMContentLoaded', () => {
       if (groupError) groupError.classList.remove('show');
     });
   });
+  // Auto-detect country from IP address (user can still change it)
+  autoDetectCountry();
 });
 
 
 // ─────────────────────────────────────────────────────────────
-// FORM SUBMISSION → Google Apps Script → Google Sheets
+// AUTO-DETECT COUNTRY
+// ─────────────────────────────────────────────────────────────
+function autoDetectCountry() {
+  const countrySelect = document.getElementById('countryBased');
+  const codeSelects = [
+    document.getElementById('countryCode'),
+    document.getElementById('telegramCountryCode'),
+  ];
+  if (!countrySelect) return;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), 5000);
+
+  fetch('https://ipapi.co/json/', { signal: controller.signal })
+    .then(res => res.json())
+    .then(data => {
+      clearTimeout(timer);
+      const countryName = data && data.country_name;
+      if (!countryName) return;
+
+      // Set the country you're based in (only if not already chosen)
+      if (!countrySelect.value) {
+        const exact = Array.from(countrySelect.options).find(o => o.value === countryName);
+        const loose = exact || Array.from(countrySelect.options).find(
+          o => o.value && o.value.toLowerCase() === countryName.toLowerCase()
+        );
+        if (loose) countrySelect.value = loose.value;
+      }
+
+      // Set the phone country codes to match (only if not already chosen)
+      codeSelects.forEach(select => {
+        if (!select || select.value) return;
+        const match = Array.from(select.options).find(o =>
+          o.value && o.textContent.replace(/^[^A-Za-z]+/, '').startsWith(countryName + ' ')
+        );
+        if (match) select.value = match.value;
+      });
+    })
+    .catch(() => {
+      clearTimeout(timer);
+      // Detection failed — user can pick the country manually
+    });
+}
 // ─────────────────────────────────────────────────────────────
 document.getElementById('applyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -240,7 +284,7 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
     age:                document.getElementById('age').value,
     nationality:        document.getElementById('nationality').value,
     countryBased:       document.getElementById('countryBased').value,
-    budgetPerMonth:     document.getElementById('budgetPerMonth').value,
+    investmentReadiness: document.querySelector('input[name="investmentReadiness"]:checked')?.value || '',
     whenToStart:        document.getElementById('whenToStart').value,
     instagram:          document.getElementById('instagram').value.trim() || 'Not provided',
     primaryGoal:        document.querySelector('input[name="primaryGoal"]:checked')?.value || '',

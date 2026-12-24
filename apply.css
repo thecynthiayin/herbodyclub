@@ -39,6 +39,23 @@ body.apply-page {
   line-height: 1.8;
 }
 
+.apply-price {
+  display: inline-block;
+  margin-top: 24px;
+  padding: 10px 24px;
+  background: var(--white);
+  border: 1px solid var(--taupe-light);
+  border-radius: 999px;
+  font-size: 15px;
+  color: var(--warm-gray);
+  letter-spacing: 0.02em;
+}
+
+.apply-price strong {
+  color: var(--cocoa);
+  font-weight: 600;
+}
+
 /* ---- Form Section ---------------------------------------- */
 .apply-form-section {
   padding: 70px 0 100px;
