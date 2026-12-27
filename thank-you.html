@@ -175,9 +175,10 @@
 
       <div class="ty-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
       <span class="ty-eyebrow">Application Received</span>
-      <h1 class="ty-title">You've taken<br>the first step. <em>Well done.</em></h1>
+      <h1 class="ty-title" id="tyTitle">Thank you.</h1>
 
-      <p class="ty-body">Thank you for applying for 1:1 coaching with HER BODY CLUB. Your application has been received and I'll be in touch within <strong>48 hours</strong>.</p>
+      <p class="ty-body" id="tyBody1"></p>
+      <p class="ty-body" id="tyBody2"></p>
 
       <div class="ty-note">
         "You bring the effort. I bring the structure, guidance, and accountability."
@@ -190,15 +191,15 @@
         <div class="ty-steps">
           <div class="ty-step">
             <span class="ty-step-num">01</span>
-            <span>I'll review your application and reach out to your email to introduce myself.</span>
+            <span>I'll review your answers and look at where you are right now.</span>
           </div>
           <div class="ty-step">
             <span class="ty-step-num">02</span>
-            <span>We'll have a brief chat to discuss your goals, the coaching format, and whether it's a good fit.</span>
+            <span>I'll message you on WhatsApp to discuss your goals, explain the coaching and answer your questions.</span>
           </div>
           <div class="ty-step">
             <span class="ty-step-num">03</span>
-            <span>If we're aligned, we'll get you set up and start building your personalised plan.</span>
+            <span>If it feels right for you, we'll get you set up and start building your personalised plan.</span>
           </div>
         </div>
       </div>
@@ -220,6 +221,35 @@
     </div>
   </footer>
 
+  <script>
+    // ─── CONFIGURATION ───────────────────────────────────────
+    // How soon you will reply on WhatsApp (shown on this page)
+    const RESPONSE_TIMEFRAME = '48 hours';
+    // ─────────────────────────────────────────────────────────
+
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawName = (params.get('name') || '').trim();
+      const budget = params.get('budget') || 'inside';
+
+      const title = document.getElementById('tyTitle');
+      const body1 = document.getElementById('tyBody1');
+      const body2 = document.getElementById('tyBody2');
+
+      // Title: "Thank you, [name]."
+      title.textContent = rawName ? 'Thank you, ' + rawName + '.' : 'Thank you.';
+
+      if (budget === 'outside') {
+        body1.textContent = "I've received your application. I'll review your answers and message you on WhatsApp within "
+          + RESPONSE_TIMEFRAME + " to answer your questions. I'll also let you know if I have an alternative that fits your budget.";
+      } else {
+        body1.textContent = "I've received your application. I'll review your answers and message you on WhatsApp within "
+          + RESPONSE_TIMEFRAME + " to discuss your goals, explain the coaching and answer your questions.";
+      }
+
+      body2.textContent = 'Your next step is to look out for my WhatsApp message.';
+    })();
+  </script>
+
 </body>
 </html>
-

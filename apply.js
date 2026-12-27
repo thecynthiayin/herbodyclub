@@ -9,6 +9,9 @@
 // ─────────────────────────────────────────────────────────────
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyc6ruKmxouPlj4lcflHEuoGcjB-0p2fpPRebESIZ72KwnDmYCZAEOVIjiYqTG8hKxNg/exec';
 
+// The exact budget answer that triggers the different confirmation message
+const BUDGET_OUTSIDE_VALUE = "It's outside my budget right now";
+
 
 // ─────────────────────────────────────────────────────────────
 // STEP NAVIGATION
@@ -60,28 +63,21 @@ function validateStep(step) {
   let valid = true;
 
   if (step === 1) {
-    valid = validateField('firstName', 'firstNameError') && valid;
-    valid = validateField('lastName', 'lastNameError') && valid;
-    valid = validateEmail('email', 'emailError') && valid;
-    valid = validateContactNumber() && valid;
-    valid = validateSelect('age', 'ageError') && valid;
-    valid = validateSelect('nationality', 'nationalityError') && valid;
-    valid = validateSelect('countryBased', 'countryBasedError') && valid;
-    valid = validateRadioGroup('investmentReadiness', 'investmentReadinessError') && valid;
-    valid = validateSelect('whenToStart', 'whenToStartError') && valid;
+    valid = validateRadioGroup('goal', 'goalError') && valid;
+    valid = validateCheckboxGroup('challenge', 'challengeError') && valid;
+    valid = validateField('personalReason', 'personalReasonError') && valid;
   }
 
   if (step === 2) {
-    valid = validateRadioGroup('primaryGoal', 'primaryGoalError') && valid;
-    valid = validateSelect('trainingExperience', 'trainingExperienceError') && valid;
-    valid = validateField('currentChallenge', 'currentChallengeError') && valid;
+    valid = validateRadioGroup('trainingExperience', 'trainingExperienceError') && valid;
+    valid = validateRadioGroup('daysPerWeek', 'daysPerWeekError') && valid;
+    valid = validateRadioGroup('whenToStart', 'whenToStartError') && valid;
   }
 
   if (step === 3) {
-    valid = validateRadioGroup('trainingLocation', 'trainingLocationError') && valid;
-    valid = validateSelect('daysPerWeek', 'daysPerWeekError') && valid;
-    valid = validateField('typicalWorkDay', 'typicalWorkDayError') && valid;
-    valid = validateField('injuries', 'injuriesError') && valid;
+    valid = validateRadioGroup('budget', 'budgetError') && valid;
+    valid = validateField('name', 'nameError') && valid;
+    valid = validateContact() && valid;
     valid = validateConsent('consent', 'consentError') && valid;
   }
 
@@ -92,33 +88,6 @@ function validateField(fieldId, errorId) {
   const field = document.getElementById(fieldId);
   const error = document.getElementById(errorId);
   if (!field.value.trim()) {
-    field.classList.add('error');
-    error.classList.add('show');
-    return false;
-  }
-  field.classList.remove('error');
-  error.classList.remove('show');
-  return true;
-}
-
-function validateEmail(fieldId, errorId) {
-  const field = document.getElementById(fieldId);
-  const error = document.getElementById(errorId);
-  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-  if (!emailRegex.test(field.value.trim())) {
-    field.classList.add('error');
-    error.classList.add('show');
-    return false;
-  }
-  field.classList.remove('error');
-  error.classList.remove('show');
-  return true;
-}
-
-function validateSelect(fieldId, errorId) {
-  const field = document.getElementById(fieldId);
-  const error = document.getElementById(errorId);
-  if (!field.value) {
     field.classList.add('error');
     error.classList.add('show');
     return false;
@@ -139,6 +108,17 @@ function validateRadioGroup(groupName, errorId) {
   return true;
 }
 
+function validateCheckboxGroup(groupName, errorId) {
+  const checked = document.querySelectorAll(`input[name="${groupName}"]:checked`);
+  const error = document.getElementById(errorId);
+  if (checked.length === 0) {
+    error.classList.add('show');
+    return false;
+  }
+  error.classList.remove('show');
+  return true;
+}
+
 function validateConsent(fieldId, errorId) {
   const field = document.getElementById(fieldId);
   const error = document.getElementById(errorId);
@@ -150,36 +130,45 @@ function validateConsent(fieldId, errorId) {
   return true;
 }
 
-function validateContactNumber() {
-  const whatsapp = document.getElementById('whatsapp').value.trim();
-  const telegram = document.getElementById('telegram').value.trim();
-  const countryCode = document.getElementById('countryCode').value;
-  const telegramCountryCode = document.getElementById('telegramCountryCode').value;
+function validateContact() {
+  const whatsapp = document.getElementById('whatsapp');
+  const telegram = document.getElementById('telegram');
+  const waCodeError = document.getElementById('countryCodeError');
+  const tgCodeError = document.getElementById('telegramCountryCodeError');
   const contactError = document.getElementById('contactError');
+  const hasWhatsApp = whatsapp.value.trim().length > 0;
+  const hasTelegram = telegram.value.trim().length > 0;
+  let valid = true;
 
-  // Check if at least one contact method is provided
-  const hasWhatsApp = whatsapp.length > 0 && countryCode.length > 0;
-  const hasTelegram = telegram.length > 0 && telegramCountryCode.length > 0;
+  // Hide old errors first so only current problems show
+  waCodeError.classList.remove('show');
+  tgCodeError.classList.remove('show');
+  contactError.classList.remove('show');
 
   if (!hasWhatsApp && !hasTelegram) {
+    whatsapp.classList.add('error');
+    telegram.classList.add('error');
     contactError.classList.add('show');
     return false;
   }
 
-  // Clear individual errors if valid
-  if (hasWhatsApp) {
-    document.getElementById('whatsapp').classList.remove('error');
-    document.getElementById('countryCode').classList.remove('error');
-    document.getElementById('whatsappError').classList.remove('show');
-    document.getElementById('countryCodeError').classList.remove('show');
+  if (hasWhatsApp && !document.getElementById('countryCode').value) {
+    document.getElementById('countryCode').classList.add('error');
+    waCodeError.classList.add('show');
+    valid = false;
   }
-  if (hasTelegram) {
-    document.getElementById('telegram').classList.remove('error');
-    document.getElementById('telegramCountryCode').classList.remove('error');
+  if (hasTelegram && !document.getElementById('telegramCountryCode').value) {
+    document.getElementById('telegramCountryCode').classList.add('error');
+    tgCodeError.classList.add('show');
+    valid = false;
   }
 
-  contactError.classList.remove('show');
-  return true;
+  return valid;
+}
+
+function buildFullNumber(codeId, inputId) {
+  const digits = document.getElementById(inputId).value.trim().replace(/[\s-]/g, '').replace(/^0+/, '');
+  return digits ? document.getElementById(codeId).value + digits : '';
 }
 
 // Clear error on input
@@ -189,21 +178,11 @@ document.addEventListener('DOMContentLoaded', () => {
       el.classList.remove('error');
       const errorEl = document.getElementById(el.id + 'Error');
       if (errorEl) errorEl.classList.remove('show');
-      // Clear contact error when typing in WhatsApp or Telegram
-      if (el.id === 'whatsapp' || el.id === 'telegram') {
-        const contactError = document.getElementById('contactError');
-        if (contactError) contactError.classList.remove('show');
-      }
     });
     el.addEventListener('change', () => {
       el.classList.remove('error');
       const errorEl = document.getElementById(el.id + 'Error');
       if (errorEl) errorEl.classList.remove('show');
-      // Clear contact error when changing country code
-      if (el.id === 'countryCode' || el.id === 'telegramCountryCode') {
-        const contactError = document.getElementById('contactError');
-        if (contactError) contactError.classList.remove('show');
-      }
     });
   });
 
@@ -215,21 +194,59 @@ document.addEventListener('DOMContentLoaded', () => {
       if (groupError) groupError.classList.remove('show');
     });
   });
-  // Auto-detect country from IP address (user can still change it)
-  autoDetectCountry();
+
+  // Challenge checkboxes: choose up to two
+  document.querySelectorAll('input[name="challenge"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const checked = document.querySelectorAll('input[name="challenge"]:checked');
+      const limitError = document.getElementById('challengeLimitError');
+      if (checked.length > 2) {
+        cb.checked = false;
+        limitError.classList.add('show');
+        return;
+      }
+      limitError.classList.remove('show');
+      document.getElementById('challengeError').classList.remove('show');
+    });
+  });
+
+  // Clear the "WhatsApp or Telegram" error as soon as the user types
+  ['whatsapp', 'telegram', 'countryCode', 'telegramCountryCode'].forEach(id => {
+    const field = document.getElementById(id);
+    if (field) field.addEventListener('input', () => document.getElementById('contactError')?.classList.remove('show'));
+  });
+
+  // Copy the country code list into the Telegram selector
+  populateTelegramCountryCodes();
+
+  // Auto-detect country code from IP address (user can still change it)
+  autoDetectCountryCode();
 });
 
+function populateTelegramCountryCodes() {
+  const source = document.getElementById('countryCode');
+  const target = document.getElementById('telegramCountryCode');
+  if (!source || !target) return;
+  target.innerHTML = '';
+  Array.from(source.options).forEach(opt => {
+    const copy = document.createElement('option');
+    copy.value = opt.value;
+    copy.textContent = opt.textContent;
+    if (opt.disabled) copy.disabled = true;
+    if (opt.selected) copy.selected = true;
+    target.appendChild(copy);
+  });
+  target.value = '';
+}
+
 
 // ─────────────────────────────────────────────────────────────
-// AUTO-DETECT COUNTRY
+// AUTO-DETECT COUNTRY CODE
 // ─────────────────────────────────────────────────────────────
-function autoDetectCountry() {
-  const countrySelect = document.getElementById('countryBased');
-  const codeSelects = [
-    document.getElementById('countryCode'),
-    document.getElementById('telegramCountryCode'),
-  ];
-  if (!countrySelect) return;
+function autoDetectCountryCode() {
+  const codeSelect = document.getElementById('countryCode');
+  const tgSelect = document.getElementById('telegramCountryCode');
+  if (!codeSelect) return;
 
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 5000);
@@ -238,32 +255,25 @@ function autoDetectCountry() {
     .then(res => res.json())
     .then(data => {
       clearTimeout(timer);
-      const countryName = data && data.country_name;
-      if (!countryName) return;
+      if (!data || !data.country_code) return;
+      const detected = '+' + data.country_code;
 
-      // Set the country you're based in (only if not already chosen)
-      if (!countrySelect.value) {
-        const exact = Array.from(countrySelect.options).find(o => o.value === countryName);
-        const loose = exact || Array.from(countrySelect.options).find(
-          o => o.value && o.value.toLowerCase() === countryName.toLowerCase()
-        );
-        if (loose) countrySelect.value = loose.value;
-      }
-
-      // Set the phone country codes to match (only if not already chosen)
-      codeSelects.forEach(select => {
+      // Only fill a selector if the user has not picked a code yet
+      [codeSelect, tgSelect].forEach(select => {
         if (!select || select.value) return;
-        const match = Array.from(select.options).find(o =>
-          o.value && o.textContent.replace(/^[^A-Za-z]+/, '').startsWith(countryName + ' ')
-        );
+        const match = Array.from(select.options).find(o => o.value === detected);
         if (match) select.value = match.value;
       });
     })
     .catch(() => {
       clearTimeout(timer);
-      // Detection failed — user can pick the country manually
+      // Detection failed — user can pick the country code manually
     });
 }
+
+
+// ─────────────────────────────────────────────────────────────
+// SUBMISSION
 // ─────────────────────────────────────────────────────────────
 document.getElementById('applyForm').addEventListener('submit', async (e) => {
   e.preventDefault();
@@ -271,31 +281,25 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
   // Final validation for step 3
   if (!validateStep(3)) return;
 
+  const fullWhatsapp = buildFullNumber('countryCode', 'whatsapp');
+  const fullTelegram = buildFullNumber('telegramCountryCode', 'telegram');
+  const budget = document.querySelector('input[name="budget"]:checked')?.value || '';
+  const name = document.getElementById('name').value.trim();
+
   // Collect all form data
   const formData = {
     timestamp:          new Date().toLocaleString('en-GB', { timeZone: 'Asia/Bangkok' }),
-    firstName:          document.getElementById('firstName').value.trim(),
-    lastName:           document.getElementById('lastName').value.trim(),
-    email:              document.getElementById('email').value.trim(),
-    countryCode:        document.getElementById('countryCode').value,
-    whatsapp:           document.getElementById('countryCode').value + document.getElementById('whatsapp').value.trim(),
-    telegramCountryCode: document.getElementById('telegramCountryCode').value,
-    telegram:           document.getElementById('telegramCountryCode').value + document.getElementById('telegram').value.trim(),
-    age:                document.getElementById('age').value,
-    nationality:        document.getElementById('nationality').value,
-    countryBased:       document.getElementById('countryBased').value,
-    investmentReadiness: document.querySelector('input[name="investmentReadiness"]:checked')?.value || '',
-    whenToStart:        document.getElementById('whenToStart').value,
-    instagram:          document.getElementById('instagram').value.trim() || 'Not provided',
-    primaryGoal:        document.querySelector('input[name="primaryGoal"]:checked')?.value || '',
-    trainingExperience: document.getElementById('trainingExperience').value,
-    currentChallenge:   document.getElementById('currentChallenge').value.trim(),
-    trainingLocation:   document.querySelector('input[name="trainingLocation"]:checked')?.value || '',
-    daysPerWeek:        document.getElementById('daysPerWeek').value,
-    typicalWorkDay:     document.getElementById('typicalWorkDay').value.trim(),
-    injuries:           document.getElementById('injuries').value.trim(),
-    heardAbout:         document.getElementById('heardAbout').value || 'Not specified',
-    anythingElse:       document.getElementById('anythingElse').value.trim() || 'None',
+    name:               name,
+    whatsapp:           fullWhatsapp,
+    telegram:           fullTelegram,
+    goal:               document.querySelector('input[name="goal"]:checked')?.value || '',
+    challenges:         Array.from(document.querySelectorAll('input[name="challenge"]:checked')).map(c => c.value).join(', '),
+    personalReason:     document.getElementById('personalReason').value.trim(),
+    trainingExperience: document.querySelector('input[name="trainingExperience"]:checked')?.value || '',
+    daysPerWeek:        document.querySelector('input[name="daysPerWeek"]:checked')?.value || '',
+    whenToStart:        document.querySelector('input[name="whenToStart"]:checked')?.value || '',
+    budget:             budget,
+    consent:            'Yes',
   };
 
   // Show loading state
@@ -308,7 +312,7 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
   if (GOOGLE_SCRIPT_URL === 'YOUR_GOOGLE_APPS_SCRIPT_URL_HERE') {
     // Dev mode: just show success without sending
     console.log('Form data (not sent — no script URL configured):', formData);
-    showSuccess();
+    showSuccess(name, budget);
     return;
   }
 
@@ -322,7 +326,7 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
     });
 
     // 'no-cors' means we can't read the response — assume success
-    showSuccess();
+    showSuccess(name, budget);
 
   } catch (error) {
     console.error('Submission error:', error);
@@ -336,8 +340,10 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
   }
 });
 
-function showSuccess() {
-  // Redirect to the thank-you page
-  window.location.href = 'thank-you.html';
+function showSuccess(name, budget) {
+  const params = new URLSearchParams();
+  params.set('name', name);
+  params.set('budget', budget === BUDGET_OUTSIDE_VALUE ? 'outside' : 'inside');
+  // Redirect to the thank-you page with the applicant's name and budget answer
+  window.location.href = 'thank-you.html?' + params.toString();
 }
-

@@ -479,3 +479,212 @@ body.apply-page {
 .btn-loading.show { display: inline; }
 .btn-text.hide  { display: none; }
 
+
+
+/* ============================================================
+   NEW APPLICATION FLOW
+   ============================================================ */
+
+/* ---- Intro trust line + CTA ----------------------------- */
+.apply-trust {
+  display: inline-block;
+  margin: 26px auto 22px;
+  padding: 10px 22px;
+  background: var(--white);
+  border: 1px solid var(--taupe-light);
+  border-radius: 999px;
+  font-size: 13px;
+  color: var(--warm-gray);
+  line-height: 1.7;
+}
+
+.apply-trust strong {
+  color: var(--cocoa);
+  font-weight: 600;
+}
+
+.apply-subtitle-last { margin-bottom: 0; }
+
+.apply-cta {
+  display: inline-block;
+  margin-top: 28px;
+}
+
+/* ---- Question labels ----------------------------------- */
+.form-group label.question-label {
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+  line-height: 1.45;
+  color: var(--charcoal);
+}
+
+/* ---- Checkbox cards (choose up to two) ------------------ */
+.check-group {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.check-card {
+  display: flex;
+  align-items: center;
+  gap: 0;
+  cursor: pointer;
+}
+
+.check-card input[type="checkbox"] {
+  position: absolute;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.check-label {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  padding: 14px 20px 14px 52px;
+  position: relative;
+  background: var(--cream);
+  border: 1.5px solid var(--taupe-light);
+  border-radius: var(--radius-sm);
+  font-size: 15px;
+  color: var(--charcoal);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  line-height: 1.5;
+}
+
+.check-label::before {
+  content: '';
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  width: 18px;
+  height: 18px;
+  transform: translateY(-50%);
+  border: 1.5px solid var(--taupe);
+  border-radius: 4px;
+  background: var(--white);
+  transition: all 0.25s ease;
+}
+
+.check-label:hover {
+  border-color: var(--taupe);
+  background: var(--cream-dark);
+}
+
+.check-card input[type="checkbox"]:checked + .check-label {
+  border-color: var(--cocoa);
+  background: rgba(122, 92, 69, 0.07);
+  color: var(--cocoa-dark);
+  font-weight: 500;
+}
+
+.check-card input[type="checkbox"]:checked + .check-label::before {
+  background: var(--cocoa);
+  border-color: var(--cocoa);
+}
+
+.check-card input[type="checkbox"]:checked + .check-label::after {
+  content: '✓';
+  position: absolute;
+  left: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 18px;
+  text-align: center;
+  color: #fff;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.check-card input[type="checkbox"]:focus-visible + .check-label {
+  outline: 2px solid var(--cocoa);
+  outline-offset: 2px;
+}
+
+/* ---- Offer summary card --------------------------------- */
+.offer-card {
+  background: var(--cream-dark);
+  border: 1px solid var(--taupe-light);
+  border-radius: var(--radius-md, 14px);
+  padding: 28px 30px;
+  margin-bottom: 32px;
+}
+
+.offer-title {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--taupe);
+  margin-bottom: 16px;
+}
+
+.offer-list {
+  list-style: none;
+  padding: 0;
+  margin: 0 0 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.offer-list li {
+  position: relative;
+  padding-left: 28px;
+  font-size: 15px;
+  color: var(--charcoal);
+  line-height: 1.6;
+}
+
+.offer-list li::before {
+  content: '✓';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--cocoa);
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.offer-price {
+  margin: 0;
+  padding-top: 18px;
+  border-top: 1px solid var(--taupe-light);
+  font-size: 16px;
+  color: var(--charcoal);
+  line-height: 1.6;
+}
+
+.offer-price strong {
+  color: var(--cocoa);
+  font-weight: 600;
+}
+
+/* ---- Submit note + inline link -------------------------- */
+.apply-note {
+  margin-top: 18px;
+  text-align: right;
+  font-size: 13px;
+  color: var(--text-muted);
+  line-height: 1.6;
+}
+
+.inline-link {
+  color: var(--cocoa);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+@media (max-width: 600px) {
+  .offer-card { padding: 22px 20px; }
+  .apply-note { text-align: left; }
+  .btn-submit { min-width: 0; width: 100%; }
+  .step-nav { flex-wrap: wrap; }
+  .apply-trust { border-radius: 16px; padding: 10px 16px; }
+}
