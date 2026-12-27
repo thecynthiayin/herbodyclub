@@ -166,6 +166,19 @@ function validateContact() {
   return valid;
 }
 
+// Matches the consent sentence to the contact method(s) the applicant gives
+function updateConsentText() {
+  const text = document.getElementById('consentText');
+  if (!text) return;
+  const hasWhatsApp = document.getElementById('whatsapp').value.trim().length > 0;
+  const hasTelegram = document.getElementById('telegram').value.trim().length > 0;
+  let channel = 'WhatsApp or Telegram';
+  if (hasWhatsApp && !hasTelegram) channel = 'WhatsApp';
+  if (hasTelegram && !hasWhatsApp) channel = 'Telegram';
+  text.innerHTML = 'I agree to be contacted on ' + channel +
+    ' about coaching based on my application. <span class="req">*</span>';
+}
+
 function buildFullNumber(codeId, inputId) {
   const digits = document.getElementById(inputId).value.trim().replace(/[\s-]/g, '').replace(/^0+/, '');
   return digits ? document.getElementById(codeId).value + digits : '';
@@ -213,7 +226,10 @@ document.addEventListener('DOMContentLoaded', () => {
   // Clear the "WhatsApp or Telegram" error as soon as the user types
   ['whatsapp', 'telegram', 'countryCode', 'telegramCountryCode'].forEach(id => {
     const field = document.getElementById(id);
-    if (field) field.addEventListener('input', () => document.getElementById('contactError')?.classList.remove('show'));
+    if (field) field.addEventListener('input', () => {
+      document.getElementById('contactError')?.classList.remove('show');
+      updateConsentText();
+    });
   });
 
   // Copy the country code list into the Telegram selector
@@ -341,9 +357,14 @@ document.getElementById('applyForm').addEventListener('submit', async (e) => {
 });
 
 function showSuccess(name, budget) {
+  const hasWhatsApp = document.getElementById('whatsapp').value.trim().length > 0;
+  const hasTelegram = document.getElementById('telegram').value.trim().length > 0;
+  const channel = hasWhatsApp && hasTelegram ? 'both' : (hasTelegram ? 'telegram' : 'whatsapp');
+
   const params = new URLSearchParams();
   params.set('name', name);
   params.set('budget', budget === BUDGET_OUTSIDE_VALUE ? 'outside' : 'inside');
-  // Redirect to the thank-you page with the applicant's name and budget answer
+  params.set('channel', channel);
+  // Redirect to the thank-you page with the applicant's name, budget answer and contact method
   window.location.href = 'thank-you.html?' + params.toString();
 }

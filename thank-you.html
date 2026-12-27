@@ -195,7 +195,7 @@
           </div>
           <div class="ty-step">
             <span class="ty-step-num">02</span>
-            <span>I'll message you on WhatsApp to discuss your goals, explain the coaching and answer your questions.</span>
+            <span id="tyStep2">I'll message you on WhatsApp to discuss your goals, explain the coaching and answer your questions.</span>
           </div>
           <div class="ty-step">
             <span class="ty-step-num">03</span>
@@ -223,7 +223,7 @@
 
   <script>
     // ─── CONFIGURATION ───────────────────────────────────────
-    // How soon you will reply on WhatsApp (shown on this page)
+    // How soon you will reply on WhatsApp or Telegram (shown on this page)
     const RESPONSE_TIMEFRAME = '48 hours';
     // ─────────────────────────────────────────────────────────
 
@@ -231,23 +231,34 @@
       const params = new URLSearchParams(window.location.search);
       const rawName = (params.get('name') || '').trim();
       const budget = params.get('budget') || 'inside';
+      const channelParam = params.get('channel') || 'whatsapp';
+
+      // Name the contact method the applicant gave on the form
+      let channel = 'WhatsApp';
+      if (channelParam === 'telegram') channel = 'Telegram';
+      if (channelParam === 'both') channel = 'WhatsApp or Telegram';
 
       const title = document.getElementById('tyTitle');
       const body1 = document.getElementById('tyBody1');
       const body2 = document.getElementById('tyBody2');
+      const step2 = document.getElementById('tyStep2');
 
       // Title: "Thank you, [name]."
       title.textContent = rawName ? 'Thank you, ' + rawName + '.' : 'Thank you.';
 
       if (budget === 'outside') {
-        body1.textContent = "I've received your application. I'll review your answers and message you on WhatsApp within "
-          + RESPONSE_TIMEFRAME + " to answer your questions. I'll also let you know if I have an alternative that fits your budget.";
+        body1.textContent = "I've received your application. I'll review your answers and message you on "
+          + channel + " within " + RESPONSE_TIMEFRAME
+          + " to answer your questions. I'll also let you know if I have an alternative that fits your budget.";
       } else {
-        body1.textContent = "I've received your application. I'll review your answers and message you on WhatsApp within "
-          + RESPONSE_TIMEFRAME + " to discuss your goals, explain the coaching and answer your questions.";
+        body1.textContent = "I've received your application. I'll review your answers and message you on "
+          + channel + " within " + RESPONSE_TIMEFRAME
+          + " to discuss your goals, explain the coaching and answer your questions.";
       }
 
-      body2.textContent = 'Your next step is to look out for my WhatsApp message.';
+      body2.textContent = 'Your next step is to look out for my ' + channel + ' message.';
+      if (step2) step2.textContent = "I'll message you on " + channel
+        + " to discuss your goals, explain the coaching and answer your questions.";
     })();
   </script>
 
