@@ -331,7 +331,7 @@
                 <option value="+20">🇪🇬 Egypt +20</option>
               </select>
               <div class="phone-input-wrap">
-                <input type="tel" id="whatsapp" name="whatsapp" placeholder="e.g. 123456789" autocomplete="tel-national" inputmode="tel" required />
+                <input type="tel" id="whatsapp" name="whatsapp" placeholder="e.g. 123456789" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]*" maxlength="15" required />
               </div>
             </div>
             <p class="field-hint">I'll use this number to contact you about your application.</p>
@@ -346,7 +346,7 @@
                 <option value="" disabled selected>Select country code</option>
               </select>
               <div class="phone-input-wrap">
-                <input type="tel" id="telegram" name="telegram" placeholder="e.g. 123456789" autocomplete="tel-national" inputmode="tel" />
+                <input type="tel" id="telegram" name="telegram" placeholder="e.g. 123456789" autocomplete="tel-national" inputmode="numeric" pattern="[0-9]*" maxlength="15" />
               </div>
             </div>
             <p class="field-hint">Enter WhatsApp or Telegram &mdash; at least one is needed so I can contact you.</p>

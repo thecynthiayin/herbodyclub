@@ -144,10 +144,19 @@ function validateContact() {
   waCodeError.classList.remove('show');
   tgCodeError.classList.remove('show');
   contactError.classList.remove('show');
+  contactError.textContent = 'Please enter your WhatsApp or Telegram number.';
 
   if (!hasWhatsApp && !hasTelegram) {
     whatsapp.classList.add('error');
     telegram.classList.add('error');
+    contactError.classList.add('show');
+    return false;
+  }
+
+  // Only digits are allowed in a phone number
+  if ((hasWhatsApp && !/^\d+$/.test(whatsapp.value.trim())) ||
+      (hasTelegram && !/^\d+$/.test(telegram.value.trim()))) {
+    contactError.textContent = 'Please use numbers only for your phone number.';
     contactError.classList.add('show');
     return false;
   }
@@ -229,6 +238,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (field) field.addEventListener('input', () => {
       document.getElementById('contactError')?.classList.remove('show');
       updateConsentText();
+    });
+  });
+
+  // Phone boxes accept digits only — remove anything else as it is typed or pasted
+  ['whatsapp', 'telegram'].forEach(id => {
+    const field = document.getElementById(id);
+    if (!field) return;
+    field.addEventListener('input', () => {
+      const digits = field.value.replace(/\D/g, '');
+      if (digits !== field.value) field.value = digits;
     });
   });
 
