@@ -186,6 +186,12 @@ function updateConsentText() {
   if (hasTelegram && !hasWhatsApp) channel = 'Telegram';
   text.innerHTML = 'I agree to be contacted on ' + channel +
     ' about coaching based on my application. <span class="req">*</span>';
+
+  const note = document.getElementById('applyNote');
+  if (note) {
+    note.textContent = "Applying is free. We'll discuss the details on " + channel +
+      ' before you decide whether to join.';
+  }
 }
 
 function buildFullNumber(codeId, inputId) {
