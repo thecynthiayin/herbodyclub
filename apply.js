@@ -10,6 +10,7 @@
 const GOOGLE_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxyc6ruKmxouPlj4lcflHEuoGcjB-0p2fpPRebESIZ72KwnDmYCZAEOVIjiYqTG8hKxNg/exec';
 
 // The exact budget answer that triggers the different confirmation message
+// It also shows the cheaper app alternative
 const BUDGET_OUTSIDE_VALUE = "It's outside my budget right now";
 
 
@@ -175,6 +176,14 @@ function validateContact() {
   return valid;
 }
 
+// Shows the app alternative when the applicant says 1:1 coaching is outside their budget
+function updateAltOffer() {
+  const box = document.getElementById('altOffer');
+  if (!box) return;
+  const selected = document.querySelector('input[name="budget"]:checked');
+  box.hidden = !(selected && selected.value === BUDGET_OUTSIDE_VALUE);
+}
+
 // Matches the consent sentence to the contact method(s) the applicant gives
 function updateConsentText() {
   const text = document.getElementById('consentText');
@@ -221,6 +230,11 @@ document.addEventListener('DOMContentLoaded', () => {
       const groupError = document.getElementById(groupErrorId);
       if (groupError) groupError.classList.remove('show');
     });
+  });
+
+  // Show the alternative offer when the budget does not fit
+  document.querySelectorAll('input[name="budget"]').forEach(radio => {
+    radio.addEventListener('change', updateAltOffer);
   });
 
   // Challenge checkboxes: choose up to two
